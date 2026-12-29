@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LIVING REALITY | First playable</title>
+<title>LIVING REALITY | 3D Prototype 0.4</title>
 <style>
 :root{color-scheme:dark;--glass:rgba(12,20,27,.78);--line:rgba(255,255,255,.14);--gold:#e7c58a}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b20;font-family:Inter,system-ui,Segoe UI,sans-serif;color:#f4f0e8}canvas{display:block;width:100vw;height:100vh;touch-action:none}
@@ -25,7 +25,7 @@
 #hud{z-index:2}
 </style></head>
 <body><canvas id="game"></canvas>
-<div id="hud"><div class="top"><div class="brand"><strong>LIVING REALITY</strong><small>FIRST PLAYABLE · BUILD 0.1</small></div><div class="quest"><div class="eyebrow">Objetivo actual</div><b id="objective">Habla con Elena</b><span id="sub">Encuéntrala en la plaza del pueblo.</span></div><div class="clock" id="clock">08:00 · Mañana</div></div><div class="bottom"><div class="hint">WASD / flechas para moverte<br>E para conversar · Explora el pueblo</div><div id="stick"><div id="knob"></div></div><button id="interact">HABLAR</button></div></div>
+<div id="hud"><div class="top"><div class="brand"><strong>LIVING REALITY</strong><small>FIRST PLAYABLE · BUILD 0.4</small></div><div class="quest"><div class="eyebrow">Objetivo actual</div><b id="objective">Habla con Elena</b><span id="sub">Encuéntrala en la plaza del pueblo.</span></div><div class="clock" id="clock">08:00 · Mañana</div></div><div class="bottom"><div class="hint">WASD / flechas para moverte<br>E para conversar · Explora el pueblo</div><div id="stick"><div id="knob"></div></div><button id="interact">HABLAR</button></div></div>
 <div class="dialog" id="dialog"><b id="speaker">ELENA</b><p id="words"></p></div><div id="toast"></div>
 <script>
 (()=> {
@@ -169,7 +169,7 @@ function mul(a,b){let o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[
 function persp(f,asp,n,far){let t=1/Math.tan(f/2);return[t/asp,0,0,0,0,t,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
 function look(e,a){let z=norm(sub(e,a)),x=norm(cross([0,1,0],z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}
 function resize(){let d=Math.min(devicePixelRatio||1,1.5);c.width=innerWidth*d;c.height=innerHeight*d;gl.viewport(0,0,c.width,c.height)}addEventListener('resize',resize);resize();gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(.48,.59,.59,1);gl.uniform3f(L.sun,-.45,-1,-.35);
-function frame(){let s=window.LR_STATE||{x:880,y:930},px=s.x/100-9,pz=s.y/100-7,e=[px+7.8,8.6,pz+10.5],a=[px,.5,pz],m=mul(persp(.86,c.width/c.height,.1,100),look(e,a));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(L.model,false,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]));gl.uniformMatrix4fv(L.mvp,false,new Float32Array(m));gl.uniform3fv(L.cam,new Float32Array(e));gl.drawArrays(gl.TRIANGLES,0,P.length/3);requestAnimationFrame(frame)}frame();
+function frame(){let s=window.LR_STATE||{x:880,y:930},px=s.x/100-9,pz=s.y/100-7,e=[px+7.8,8.6,pz+10.5],a=[px,.5,pz],m=mul(persp(.86,c.width/c.height,.1,100),look(e,a));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(L.model,false,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]));gl.uniformMatrix4fv(L.m,false,new Float32Array(m));gl.uniform3fv(L.cam,new Float32Array(e));gl.drawArrays(gl.TRIANGLES,0,P.length/3);requestAnimationFrame(frame)}frame();
 })();
 </script>
 </body></html>
