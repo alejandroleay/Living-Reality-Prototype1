@@ -82,3 +82,4 @@ stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCap
 let last=performance.now();function loop(now){let dt=Math.min((now-last)/1000,.04);last=now;move(dt);time=(time+dt*2.4)%1440;let h=Math.floor(time/60),m=Math.floor(time%60);document.getElementById('clock').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+' · '+(h<12?'Mañana':h<19?'Tarde':'Noche');let n=nearest();document.getElementById('interact').style.opacity=n?1:.55;draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 })();
 </script></body></html>
+<!-- Pages deployment trigger -->
