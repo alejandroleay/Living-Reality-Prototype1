@@ -1,41 +1,54 @@
 const { chromium } = require("playwright");
-const { spawn } = require("node:child_process");
+const { PNG } = require("pngjs");
 const assert = require("node:assert/strict");
 
+const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=plaza-real-v2";
+
 (async () => {
-  const server = spawn("python3", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], {
-    stdio: "ignore"
-  });
   let browser;
   const errors = [];
   try {
-    let ready = false;
-    for (let i = 0; i < 40; i++) {
-      try { const r = await fetch("http://127.0.0.1:4173/"); if (r.ok) { ready = true; break; } }
-      catch {}
-      await new Promise(resolve => setTimeout(resolve, 250));
-    }
-    assert.equal(ready, true, "Local test server did not start");
-
     browser = await chromium.launch({
       headless: true,
       args: ["--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader"]
     });
+
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
+    await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+
+    await page.waitForFunction(() => {
+      const marker = document.querySelector('meta[name="reino-build"]');
+      return marker?.content === "plaza-real-v2";
+    }, null, { timeout: 45000 });
 
     await page.waitForFunction(() => {
       const canvas = document.querySelector("#world-canvas");
       return !!canvas && !document.querySelector("#loading");
-    }, null, { timeout: 30000 });
+    }, null, { timeout: 45000 });
+    await page.waitForTimeout(1800);
 
     const webgl = await page.locator("#world-canvas").evaluate(canvas => {
-      const context = canvas.getContext("webgl2") || canvas.getContext("webgl");
-      return { available: !!context, width: canvas.width, height: canvas.height };
+      const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+      return { available: !!gl, width: canvas.width, height: canvas.height };
     });
-    assert.equal(webgl.available, true, "WebGL context was not created");
-    assert.ok(webgl.width > 0 && webgl.height > 0, "3D canvas has no drawing size");
+    assert.equal(webgl.available, true, "Published page did not create a WebGL context");
+    assert.ok(webgl.width > 0 && webgl.height > 0, "Published 3D canvas has no drawing size");
+
+    const shot = await page.locator("#world-canvas").screenshot();
+    const png = PNG.sync.read(shot);
+    const colors = new Set();
+    let visiblePixels = 0;
+    for (let y = 0; y < png.height; y += 5) {
+      for (let x = 0; x < png.width; x += 5) {
+        const i = (png.width * y + x) * 4;
+        const r = png.data[i], g = png.data[i + 1], b = png.data[i + 2], a = png.data[i + 3];
+        if (a > 0 && (r + g + b) > 25) visiblePixels++;
+        colors.add((r << 24) | (g << 16) | (b << 8) | a);
+      }
+    }
+    assert.ok(visiblePixels > 500, "The published 3D canvas screenshot appears blank");
+    assert.ok(colors.size > 30, "The published 3D scene does not contain enough rendered color variation");
 
     assert.equal(await page.locator("#pop").innerText(), "6", "Initial population should be six");
     assert.equal(await page.locator("#gold").innerText(), "120", "Initial treasury should be 120");
@@ -45,13 +58,23 @@ const assert = require("node:assert/strict");
     assert.equal(await page.locator("#food").innerText(), "72", "Creating life should spend 8 food");
 
     await page.getByRole("button", { name: /Diplomacia/ }).click();
-    assert.equal(await page.locator("#modal").getAttribute("class"), "modal", "Opening Diplomacy tab must not automatically open a peace dialog");
-    assert.deepEqual(errors, [], "Browser reported uncaught JavaScript errors");
+    assert.equal(await page.locator("#modal").getAttribute("class"), "modal", "Diplomacy tab must not force a peace dialog");
 
-    console.log("PASS: Three.js canvas and WebGL context initialized");
-    console.log("PASS: Initial state and create-life consequences");
-    console.log("PASS: Diplomacy tab opens without forcing a modal");
-    console.log("PASS: No uncaught page errors");
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    mobile.on("pageerror", error => errors.push(error.message));
+    await mobile.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await mobile.waitForFunction(() => !!document.querySelector("#world-canvas") && !document.querySelector("#loading"), null, { timeout: 45000 });
+    const mobileCanvas = await mobile.locator("#world-canvas").evaluate(c => ({ width: c.width, height: c.height }));
+    assert.ok(mobileCanvas.width > 0 && mobileCanvas.height > 0, "Published mobile canvas has no drawing size");
+
+    assert.deepEqual(errors, [], "Browser reported uncaught JavaScript errors");
+    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build plaza-real-v2");
+    console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
+    console.log("PASS: Royal plaza build is the version served to players");
+    console.log("PASS: Creating life updates population and spends the expected resources");
+    console.log("PASS: Diplomacy tab does not force a peace dialog");
+    console.log("PASS: Mobile viewport initializes the published 3D world");
+    console.log("PASS: No uncaught JavaScript errors");
   } catch (error) {
     if (browser) {
       try {
@@ -63,6 +86,5 @@ const assert = require("node:assert/strict");
     process.exitCode = 1;
   } finally {
     if (browser) await browser.close();
-    server.kill();
   }
 })();
