@@ -78,7 +78,7 @@ function cylinder(parent,rt,rb,h,x,y,z,m){const o=new THREE.Mesh(new THREE.Cylin
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc6c1);scene.fog=new THREE.Fog(0x9bc6c1,28,75);
  camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,150);camera.position.set(17,18,23);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$("world").appendChild(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.domElement.id="world-canvas";renderer.domElement.setAttribute("aria-label","Mundo 3D de REINO DEL CAOS");renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$("world").appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xe8f5e9,0x52614a,2));
  const sun=new THREE.DirectionalLight(0xffe3b0,2.6);sun.position.set(-10,20,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;scene.add(sun);
  worldGroup=new THREE.Group();scene.add(worldGroup);peopleGroup=new THREE.Group();buildingGroup=new THREE.Group();worldGroup.add(buildingGroup,peopleGroup);
@@ -130,11 +130,11 @@ function createPerson(name,x,z,type="egg"){
  state.people.push(g);return g;
 }
 function setupControls(){
- let down=false,lastX=0,lastY=0,pinch=0,rot=0,dist=30,phi=.8;
+ let down=false,lastX=0,lastY=0,startX=0,startY=0,pinch=0,rot=0,dist=30,phi=.8;
  const el=renderer.domElement;
- el.addEventListener("pointerdown",e=>{down=true;lastX=e.clientX;lastY=e.clientY;el.setPointerCapture(e.pointerId)});
+ el.addEventListener("pointerdown",e=>{down=true;lastX=startX=e.clientX;lastY=startY=e.clientY;el.setPointerCapture(e.pointerId)});
  el.addEventListener("pointermove",e=>{if(!down)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;rot-=dx*.006;phi=Math.max(.35,Math.min(1.25,phi+dy*.004));placeCamera()});
- el.addEventListener("pointerup",e=>{if(!down)return;down=false;if(Math.hypot(e.clientX-lastX,e.clientY-lastY)<7)pick(e)});
+ el.addEventListener("pointerup",e=>{if(!down)return;down=false;if(Math.hypot(e.clientX-startX,e.clientY-startY)<7)pick(e)});el.addEventListener("pointercancel",()=>{down=false});
  el.addEventListener("wheel",e=>{dist=Math.max(13,Math.min(48,dist+e.deltaY*.025));placeCamera()},{passive:true});
  let startPinch=0,startDist=dist;el.addEventListener("touchstart",e=>{if(e.touches.length===2){startPinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);startDist=dist}},{passive:true});
  el.addEventListener("touchmove",e=>{if(e.touches.length===2){let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);dist=Math.max(13,Math.min(48,startDist*startPinch/d));placeCamera()}},{passive:true});
@@ -172,7 +172,7 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
 function resize(){if(!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))}
 function tick(){state.day++;state.gold+=Math.max(3,Math.floor(state.people.length*.7));state.food-=Math.max(1,Math.floor(state.people.length*.35));if(state.food<0){state.food=0;state.happy=Math.max(0,state.happy-4);log("🥀 La comida escasea. Construye huertos.");}else{state.happy=Math.min(100,state.happy+1)}state.pros=Math.max(0,Math.min(100,state.pros+(state.buildings.length>5?1:0)));updateUI();log("🌅 Día "+state.day+": el reino despierta.");}
 document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>action(b.dataset.action)));
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");let t=b.dataset.tab;state.tab=t;const hint={god:"Tus poderes divinos dan forma al destino.",people:"Toca a un habitante para conocerlo. Crea nuevas vidas.",land:"Construye casas y huertos para expandir tu reino.",diplomacy:"Miguelito gobierna a las marraquetas al otro lado del río."};$("hint").textContent=hint[t];if(t==="people")toast("Población: "+state.people.length+" habitantes");if(t==="land")toast("Territorio: "+state.buildings.length+" construcciones");if(t==="diplomacy")action("peace")}));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");let t=b.dataset.tab;state.tab=t;const hint={god:"Tus poderes divinos dan forma al destino.",people:"Toca a un habitante para conocerlo. Crea nuevas vidas.",land:"Construye casas y huertos para expandir tu reino.",diplomacy:"Miguelito gobierna a las marraquetas al otro lado del río."};$("hint").textContent=hint[t];if(t==="people")toast("Población: "+state.people.length+" habitantes");if(t==="land")toast("Territorio: "+state.buildings.length+" construcciones");if(t==="diplomacy")toast("Diplomacia: consulta los acuerdos con Miguelito desde aquí.")}));
 $("close").onclick=()=>$("modal").classList.remove("open");
 try{init();updateUI();setInterval(tick,30000);log("👑 Gusto con Flow inaugura su nuevo reino.");}catch(e){$("loading").innerHTML="<div><b>No se pudo iniciar el mundo 3D</b><small>Comprueba tu conexión e inténtalo de nuevo. "+e.message+"</small></div>";console.error(e)}
 })();
