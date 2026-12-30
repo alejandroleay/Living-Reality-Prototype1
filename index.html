@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101b20">
+<meta name="reino-build" content="plaza-real-v2">
 <title>REINO DEL CAOS · Dios de las berenjenas</title>
 <style>
 :root{--ink:#f4f0e8;--muted:#aebdb5;--glass:rgba(12,22,25,.82);--line:rgba(230,240,225,.15);--lime:#b7df8a;--gold:#f1c879;--red:#f18b79}
@@ -97,6 +98,22 @@ function init(){
  const plaza=new THREE.Mesh(new THREE.CylinderGeometry(5.2,5.2,.22,48),mat(0xd9c69a));plaza.position.set(0,.02,0);plaza.receiveShadow=true;worldGroup.add(plaza);
  const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.6,.6,12),mat(0x78654e));plinth.position.set(0,.42,0);worldGroup.add(plinth);
  const statue=sphere(worldGroup,0,1.25,0,.75,1.1,.7,mat(0x8f4c7c));sphere(worldGroup,0,2.05,0,.62,.18,.55,mat(0x79a94d));
+ // Gusto con Flow: corona dorada, gafas oscuras y medallón en la estatua central.
+ const crown=cylinder(worldGroup,.48,.62,.28,0,2.31,0,mat(0xe8b94f,.35));crown.rotation.y=Math.PI/8;
+ for(let i=0;i<5;i++){const a=(i/5)*Math.PI*2;const spike=new THREE.Mesh(new THREE.ConeGeometry(.12,.36,5),mat(0xf6d779,.3));spike.position.set(Math.cos(a)*.43,2.61,Math.sin(a)*.43);spike.castShadow=true;worldGroup.add(spike);}
+ for(let s of [-1,1])sphere(worldGroup,s*.25,1.42,.64,.2,.12,.09,mat(0x171a25,.25));
+ box(worldGroup,.18,.055,.08,0,1.42,.7,mat(0x171a25,.25));
+ const medallion=new THREE.Mesh(new THREE.TorusGeometry(.19,.055,8,20),mat(0xf0c96c,.3));medallion.position.set(0,.83,.69);worldGroup.add(medallion);
+ // Pavimento ornamental: dos anillos y doce losas radiales.
+ const goldRing=new THREE.Mesh(new THREE.TorusGeometry(4.72,.105,10,72),mat(0xd6a84e,.35));goldRing.rotation.x=Math.PI/2;goldRing.position.y=.17;worldGroup.add(goldRing);
+ const innerRing=new THREE.Mesh(new THREE.TorusGeometry(2.72,.055,8,64),mat(0xf0d99d,.4));innerRing.rotation.x=Math.PI/2;innerRing.position.y=.16;worldGroup.add(innerRing);
+ for(let i=0;i<12;i++){const a=i*Math.PI/6;box(worldGroup,.24,.045,1.18,Math.cos(a)*3.72,.16,Math.sin(a)*3.72,mat(i%2?0xb9a47c:0xe8d8b5),-a);}
+ // Ocho faroles cálidos rodean la plaza.
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*5.75,z=Math.sin(a)*5.75;
+  cylinder(worldGroup,.11,.16,1.35,x,.68,z,mat(0x5b5143));
+  sphere(worldGroup,x,1.48,z,.2,.24,.2,mat(0xffd889,.25));
+  const glow=new THREE.PointLight(0xffd28a,.45,5);glow.position.set(x,1.5,z);worldGroup.add(glow);
+ }
  for(let i=0;i<8;i++){let a=i*Math.PI/4;box(worldGroup,.13,.7,.13,Math.cos(a)*4.2,.4,Math.sin(a)*4.2,mat(0xe7d5a8),-a)}
  addHouse(8,1,5,"casa");addHouse(-8,1,5,"casa");addHouse(8,1,-5,"casa");addHouse(-8,1,-5,"casa");
  addHouse(12,1,0,"huerto");addHouse(-12,1,0,"huerto");
