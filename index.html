@@ -62,9 +62,8 @@
 </nav>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="dialog glass"><button class="close" id="close">×</button><div class="eyebrow">PALACIO DE GOBIERNO</div><h2 id="modalTitle">Decreto</h2><p id="modalText"></p><div class="actions" id="modalActions"></div></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
 <script>
+function startGame(){
 (()=>{
 const $=id=>document.getElementById(id);
 const state={gold:120,food:80,day:1,happy:78,pros:62,war:false,selected:null,people:[],buildings:[],time:0,tab:"god",nextId:1};
@@ -177,5 +176,15 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 $("close").onclick=()=>$("modal").classList.remove("open");
 try{init();updateUI();setInterval(tick,30000);log("👑 Gusto con Flow inaugura su nuevo reino.");}catch(e){$("loading").innerHTML="<div><b>No se pudo iniciar el mundo 3D</b><small>Comprueba tu conexión e inténtalo de nuevo. "+e.message+"</small></div>";console.error(e)}
 })();
+}
+function loadThree(sources,index=0){
+ if(window.THREE){startGame();return;}
+ if(index>=sources.length){const el=document.getElementById("loading");if(el)el.innerHTML="<div><b>No se pudo cargar el motor 3D</b><small>Las dos fuentes de Three.js fallaron. Comprueba tu conexión y vuelve a intentarlo.</small></div>";return;}
+ const script=document.createElement("script");let settled=false;
+ const next=()=>{if(settled)return;settled=true;clearTimeout(timer);script.remove();loadThree(sources,index+1);};
+ const timer=setTimeout(next,10000);
+ script.src=sources[index];script.onload=()=>{if(settled)return;settled=true;clearTimeout(timer);if(window.THREE)startGame();else loadThree(sources,index+1);};script.onerror=next;document.head.appendChild(script);
+}
+loadThree(["https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js","https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"]);
 </script>
 </body></html>
