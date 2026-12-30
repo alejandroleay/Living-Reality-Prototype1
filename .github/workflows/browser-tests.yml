@@ -1,33 +1,34 @@
-name: REINO DEL CAOS browser tests
+name: REINO DEL CAOS live browser tests
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["Deploy REINO DEL CAOS to GitHub Pages"]
+    types: [completed]
 permissions:
   contents: read
 jobs:
   smoke-test:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout
+      - name: Checkout deployed revision
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright
-        run: npm install --no-save playwright
+      - name: Install browser test dependencies
+        run: npm install --no-save playwright pngjs
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Run browser smoke tests
+      - name: Test the published game in desktop and mobile viewports
         run: node tests/smoke.cjs
       - name: Upload failure screenshot
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: reino-smoke-failure
+          name: reino-live-smoke-failure
           path: reino-smoke-failure.png
           if-no-files-found: ignore
