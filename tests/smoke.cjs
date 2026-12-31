@@ -57,6 +57,9 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.equal(await page.locator("#stickKnob").count(), 1, "Joystick knob should be rendered");
     const uiDiagnostics = await page.evaluate(() => window.__reinoDiagnostics);
     assert.equal(uiDiagnostics.shadows, true, "Soft shadows should be enabled");
+    assert.equal(uiDiagnostics.thirdPersonCamera, true, "Third-person follow camera should be active");
+    assert.ok(uiDiagnostics.animatedCharacterRigs >= 6, "Citizens should have modeled and animated leg rigs");
+    assert.ok(uiDiagnostics.animatedSceneProps >= 10, "The expanded scenery should contain animated props");
     assert.equal(uiDiagnostics.joystick, true, "Digital joystick should be active");
     assert.equal((await page.evaluate(() => window.__reinoTestState())).player, true, "Gusto con Flow should be a controllable character");
     await page.evaluate(() => window.__reinoEnterCastle());
