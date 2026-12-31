@@ -73,6 +73,8 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.equal(await page.locator("#pop").innerText(), "7", "Creating life should increase population");
     assert.equal(await page.locator("#gold").innerText(), "133", "Creating life should spend 12 coins");
     assert.equal(await page.locator("#food").innerText(), "72", "Creating life should spend 8 food");
+    await page.locator('[data-action="house"]').click();
+    assert.equal((await page.evaluate(() => window.__reinoTestState())).mission, 2, "Building a house should complete mission two");
 
     await page.locator('[data-action="war"]').click();
     await page.locator("#modalActions").getByRole("button", { name: /Declarar guerra/ }).click();
@@ -114,7 +116,9 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     console.log("PASS: Gusto con Flow is controllable with on-screen movement controls");
     console.log("PASS: Marraqueta kingdom, arcade battlefield, enemy AI and magic pulse are active");
     console.log("PASS: War triggers citizen reactions, Miguelito response and trade closure; peace reopens trade");
-    console.log("PASS: Three new exploration missions unlock and complete at distinct map landmarks\n    console.log("PASS: Expanded 120x120 world and landmark zones render in the published build");\n    console.log("PASS: Mobile viewport initializes the published 3D world");
+    console.log("PASS: Three new exploration missions unlock and complete at distinct map landmarks");
+    console.log("PASS: Expanded 120x120 world and landmark zones render in the published build");
+    console.log("PASS: Mobile viewport initializes the published 3D world");
     console.log("PASS: No uncaught JavaScript errors");
   } catch (error) {
     if (browser) {
