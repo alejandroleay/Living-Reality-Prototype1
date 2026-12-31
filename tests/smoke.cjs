@@ -2,7 +2,7 @@ const { chromium } = require("playwright");
 const { PNG } = require("pngjs");
 const assert = require("node:assert/strict");
 
-const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=plaza-real-v2";
+const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=reacciones-gusto-v4";
 
 (async () => {
   let browser;
@@ -19,7 +19,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     await page.waitForFunction(() => {
       const marker = document.querySelector('meta[name="reino-build"]');
-      return marker?.content === "plaza-real-v2";
+      return marker?.content === "reacciones-gusto-v4";
     }, null, { timeout: 45000 });
 
     await page.waitForFunction(() => {
@@ -57,6 +57,17 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.equal(await page.locator("#gold").innerText(), "108", "Creating life should spend 12 coins");
     assert.equal(await page.locator("#food").innerText(), "72", "Creating life should spend 8 food");
 
+    await page.locator('[data-action="war"]').click();
+    await page.getByRole("button", { name: /Declarar guerra/ }).click();
+    assert.match(await page.locator("#feed").innerText(), /cerrando el comercio/ , "War declaration should trigger Miguelito's response");
+    assert.match(await page.locator("#feed").innerText(), /preocupados/ , "War declaration should trigger citizen reactions");
+    await page.getByRole("button", { name: /Diplomacia/ }).click();
+    assert.match(await page.locator("#toast").innerText(), /Guerra activa/ , "Diplomacy tab should report active war");
+    await page.locator("#modal").evaluate(el => el.classList.remove("open"));
+    await page.locator('[data-action="peace"]').click();
+    await page.getByRole("button", { name: /Firmar tregua/ }).click();
+    assert.match(await page.locator("#feed").innerText(), /comerciar/ , "Peace should reopen trade");
+
     await page.getByRole("button", { name: /Diplomacia/ }).click();
     assert.equal(await page.locator("#modal").getAttribute("class"), "modal", "Diplomacy tab must not force a peace dialog");
 
@@ -68,11 +79,11 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok(mobileCanvas.width > 0 && mobileCanvas.height > 0, "Published mobile canvas has no drawing size");
 
     assert.deepEqual(errors, [], "Browser reported uncaught JavaScript errors");
-    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build plaza-real-v2");
+    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build reacciones-gusto-v4");
     console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
     console.log("PASS: Royal plaza build is the version served to players");
     console.log("PASS: Creating life updates population and spends the expected resources");
-    console.log("PASS: Diplomacy tab does not force a peace dialog");
+    console.log("PASS: War triggers visible citizen reactions, Miguelito response and trade closure; peace reopens trade");
     console.log("PASS: Mobile viewport initializes the published 3D world");
     console.log("PASS: No uncaught JavaScript errors");
   } catch (error) {
