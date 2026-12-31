@@ -2,7 +2,7 @@ const { chromium } = require("playwright");
 const { PNG } = require("pngjs");
 const assert = require("node:assert/strict");
 
-const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=marraquetas-fluidez-v5";
+const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=palacio-misiones-batalla-v6";
 
 (async () => {
   let browser;
@@ -19,7 +19,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     await page.waitForFunction(() => {
       const marker = document.querySelector('meta[name="reino-build"]');
-      return marker?.content === "marraquetas-fluidez-v5";
+      return marker?.content === "palacio-misiones-batalla-v6";
     }, null, { timeout: 45000 });
 
     await page.waitForFunction(() => {
@@ -52,6 +52,13 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     assert.equal(await page.locator("#pop").innerText(), "6", "Initial population should be six");
     await page.waitForFunction(() => window.__reinoDiagnostics?.breadCount === 5, null, { timeout: 10000 });
+    await page.waitForFunction(() => window.__reinoDiagnostics?.palaceCount === 1, null, { timeout: 10000 });
+    assert.equal(await page.locator("#missionBox").count(), 1, "Mission panel should be visible");
+    await page.evaluate(() => window.__reinoTestTalk());
+    assert.match(await page.locator("#modalTitle").innerText(), /Miguelito/, "Selecting Miguelito should open a conversation");
+    await page.locator("#modalActions").getByRole("button", { name: /Preguntar más/ }).click();
+    assert.equal((await page.evaluate(() => window.__reinoTestState())).mission, 1, "Talking to Miguelito should complete mission one");
+    await page.locator("#modal").evaluate(el => el.classList.remove("open"));
     assert.equal(await page.locator("#gold").innerText(), "120", "Initial treasury should be 120");
     await page.getByRole("button", { name: /Crear vida/ }).click();
     assert.equal(await page.locator("#pop").innerText(), "7", "Creating life should increase population");
@@ -60,6 +67,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     await page.locator('[data-action="war"]').click();
     await page.locator("#modalActions").getByRole("button", { name: /Declarar guerra/ }).click();
+    assert.deepEqual(await page.evaluate(() => window.__reinoTestState()).then(x => [x.battleVisible,x.worldVisible]), [true,false], "War should switch to the battlefield scene");
     assert.match(await page.locator("#feed").innerText(), /cerrando el comercio/ , "War declaration should trigger Miguelito's response");
     assert.match(await page.locator("#feed").innerText(), /preocupados/ , "War declaration should trigger citizen reactions");
     await page.getByRole("button", { name: /Diplomacia/ }).click();
@@ -67,6 +75,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     await page.locator("#modal").evaluate(el => el.classList.remove("open"));
     await page.locator('[data-action="peace"]').click();
     await page.locator("#modalActions").getByRole("button", { name: /Firmar tregua/ }).click();
+    assert.deepEqual(await page.evaluate(() => window.__reinoTestState()).then(x => [x.battleVisible,x.worldVisible]), [false,true], "Peace should return to the kingdom scene");
     assert.match(await page.locator("#feed").innerText(), /comerciar/ , "Peace should reopen trade");
 
     await page.getByRole("button", { name: /Diplomacia/ }).click();
@@ -80,7 +89,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok(mobileCanvas.width > 0 && mobileCanvas.height > 0, "Published mobile canvas has no drawing size");
 
     assert.deepEqual(errors, [], "Browser reported uncaught JavaScript errors");
-    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build marraquetas-fluidez-v5");
+    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build palacio-misiones-batalla-v6");
     console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
     console.log("PASS: Royal plaza build is the version served to players");
     console.log("PASS: Creating life updates population and spends the expected resources");
