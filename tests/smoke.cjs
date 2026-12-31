@@ -73,6 +73,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok((await page.locator(".panel").getAttribute("class")).includes("minimized"), "Action panel should minimize");
     await page.locator("#panelToggle").click();
     await page.locator("#speechBtn").click();
+    console.log("SPEECH_DEBUG", await page.evaluate(() => ({ modal: document.querySelector("#modal")?.className, input: !!document.querySelector("#messageInput"), hook: typeof window.__reinoTestSpeech, onclick: document.querySelector("#speechBtn")?.getAttribute("onclick") })));
     await page.locator("#messageInput").fill("Prometo más viviendas y comida para todos.");
     await page.locator("#modalActions").getByRole("button", { name: /Pronunciar discurso/ }).click();
     assert.match(await page.locator("#feed").innerText(), /Discurso presidencial/, "A presidential speech should be recorded");
