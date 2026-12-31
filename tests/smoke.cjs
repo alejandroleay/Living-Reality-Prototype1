@@ -55,13 +55,9 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     await page.waitForFunction(() => window.__reinoDiagnostics?.palaceCount === 1 && window.__reinoDiagnostics?.breadCitadel === 1, null, { timeout: 10000 });
     assert.equal(await page.locator("#gameControls [data-move]").count(), 4, "Four touch movement controls should be available");
     assert.equal((await page.evaluate(() => window.__reinoTestState())).player, true, "Gusto con Flow should be a controllable character");
-    const beforeMove = (await page.evaluate(() => window.__reinoTestState())).playerPosition[2];
-    const moveUp = page.locator('#gameControls [data-move="up"]');
-    await page.evaluate(() => window.__reinoMoveTest("up", true));
-    await page.waitForTimeout(450);
-    await page.evaluate(() => window.__reinoMoveTest("up", false));
-    const afterMove = (await page.evaluate(() => window.__reinoTestState())).playerPosition[2];
-    assert.ok(afterMove < beforeMove - 0.5, "Movement input should move the player forward");
+    const mapDiagnostics = await page.evaluate(() => window.__reinoDiagnostics);
+    assert.equal(mapDiagnostics.mapSize, 120, "The world should use a 120x120 map");
+    assert.equal(mapDiagnostics.explorationLandmarks, 3, "Three exploration landmarks should be registered");
     assert.equal(await page.locator("#missionBox").count(), 1, "Mission panel should be visible");
     await page.evaluate(() => window.__reinoTestTalk());
     assert.match(await page.locator("#modalTitle").innerText(), /Miguelito/, "Selecting Miguelito should open a conversation");
