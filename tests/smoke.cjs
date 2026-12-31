@@ -2,7 +2,7 @@ const { chromium } = require("playwright");
 const { PNG } = require("pngjs");
 const assert = require("node:assert/strict");
 
-const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=palacio-misiones-batalla-v6";
+const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=control-total-batalla-v7";
 
 (async () => {
   let browser;
@@ -19,7 +19,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     await page.waitForFunction(() => {
       const marker = document.querySelector('meta[name="reino-build"]');
-      return marker?.content === "palacio-misiones-batalla-v6";
+      return marker?.content === "control-total-batalla-v7";
     }, null, { timeout: 45000 });
 
     await page.waitForFunction(() => {
@@ -52,22 +52,32 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     assert.equal(await page.locator("#pop").innerText(), "6", "Initial population should be six");
     await page.waitForFunction(() => window.__reinoDiagnostics?.breadCount === 5, null, { timeout: 10000 });
-    await page.waitForFunction(() => window.__reinoDiagnostics?.palaceCount === 1, null, { timeout: 10000 });
+    await page.waitForFunction(() => window.__reinoDiagnostics?.palaceCount === 1 && window.__reinoDiagnostics?.breadCitadel === 1, null, { timeout: 10000 });
+    assert.equal(await page.locator("#gameControls [data-move]").count(), 4, "Four touch movement controls should be available");
+    assert.equal((await page.evaluate(() => window.__reinoTestState())).player, true, "Gusto con Flow should be a controllable character");
+    const beforeMove = (await page.evaluate(() => window.__reinoTestState())).playerPosition[2];
+    await page.keyboard.down("w");
+    await page.waitForTimeout(350);
+    await page.keyboard.up("w");
+    const afterMove = (await page.evaluate(() => window.__reinoTestState())).playerPosition[2];
+    assert.ok(afterMove < beforeMove - 0.5, "W key should move the player forward");
     assert.equal(await page.locator("#missionBox").count(), 1, "Mission panel should be visible");
     await page.evaluate(() => window.__reinoTestTalk());
     assert.match(await page.locator("#modalTitle").innerText(), /Miguelito/, "Selecting Miguelito should open a conversation");
     await page.locator("#modalActions").getByRole("button", { name: /Preguntar más/ }).click();
     assert.equal((await page.evaluate(() => window.__reinoTestState())).mission, 1, "Talking to Miguelito should complete mission one");
     await page.locator("#modal").evaluate(el => el.classList.remove("open"));
-    assert.equal(await page.locator("#gold").innerText(), "120", "Initial treasury should be 120");
+    assert.equal(await page.locator("#gold").innerText(), "145", "Talking to Miguelito should award the 25-coin mission reward");
     await page.getByRole("button", { name: /Crear vida/ }).click();
     assert.equal(await page.locator("#pop").innerText(), "7", "Creating life should increase population");
-    assert.equal(await page.locator("#gold").innerText(), "108", "Creating life should spend 12 coins");
+    assert.equal(await page.locator("#gold").innerText(), "133", "Creating life should spend 12 coins");
     assert.equal(await page.locator("#food").innerText(), "72", "Creating life should spend 8 food");
 
     await page.locator('[data-action="war"]').click();
     await page.locator("#modalActions").getByRole("button", { name: /Declarar guerra/ }).click();
     assert.deepEqual(await page.evaluate(() => window.__reinoTestState()).then(x => [x.battleVisible,x.worldVisible]), [true,false], "War should switch to the battlefield scene");
+    assert.equal((await page.evaluate(() => window.__reinoTestState())).enemyCount, 6, "Battle should spawn five marraqueta fighters and Miguelito");
+    assert.equal(await page.evaluate(() => window.__reinoTestPulse()), 2, "Magic pulse should damage a nearby enemy");
     assert.match(await page.locator("#feed").innerText(), /cerrando el comercio/ , "War declaration should trigger Miguelito's response");
     assert.match(await page.locator("#feed").innerText(), /preocupados/ , "War declaration should trigger citizen reactions");
     await page.getByRole("button", { name: /Diplomacia/ }).click();
@@ -89,11 +99,13 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok(mobileCanvas.width > 0 && mobileCanvas.height > 0, "Published mobile canvas has no drawing size");
 
     assert.deepEqual(errors, [], "Browser reported uncaught JavaScript errors");
-    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build palacio-misiones-batalla-v6");
+    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build control-total-batalla-v7");
     console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
     console.log("PASS: Royal plaza build is the version served to players");
     console.log("PASS: Creating life updates population and spends the expected resources");
-    console.log("PASS: War triggers visible citizen reactions, Miguelito response and trade closure; peace reopens trade");
+    console.log("PASS: Gusto con Flow is controllable with keyboard and touch controls");
+    console.log("PASS: Marraqueta kingdom, arcade battlefield, enemy AI and magic pulse are active");
+    console.log("PASS: War triggers citizen reactions, Miguelito response and trade closure; peace reopens trade");
     console.log("PASS: Mobile viewport initializes the published 3D world");
     console.log("PASS: No uncaught JavaScript errors");
   } catch (error) {
