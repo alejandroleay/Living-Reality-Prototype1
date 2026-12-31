@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101b20">
-<meta name="reino-build" content="simulacion-v3">
+<meta name="reino-build" content="reacciones-gusto-v4">
 <title>REINO DEL CAOS · Dios de las berenjenas</title>
 <style>
 :root{--ink:#f4f0e8;--muted:#aebdb5;--glass:rgba(12,22,25,.82);--line:rgba(230,240,225,.15);--lime:#b7df8a;--gold:#f1c879;--red:#f18b79}
@@ -54,7 +54,7 @@
  </div>
 </aside>
 <aside class="right">
- <div class="card glass"><h3>👑 Tu gobernante</h3><div class="citizen"><div class="avatar">😎</div><div><b>Gusto con Flow</b><small>Presidente de las berenjenas</small></div></div></div>
+ <div class="card glass"><h3>👑 Tu gobernante</h3><div class="citizen"><div class="avatar">🍆🕶️</div><div><b>Gusto con Flow</b><small>Presidente de las berenjenas</small></div></div></div>
  <div class="card glass"><h3>🔎 Habitante seleccionado</h3><div id="selected"><div class="muted">Toca una berenjena para conocer su historia.</div></div></div>
  <div class="card glass"><h3>📡 Crónicas del reino</h3><div class="feed" id="feed"><p>🍃 El viento mueve las hojas. Un nuevo día comienza.</p><p>👑 Gusto con Flow observa sus tierras.</p></div></div>
 </aside>
@@ -119,6 +119,7 @@ function init(){
  addHouse(8,1,5,"casa");addHouse(-8,1,5,"casa");addHouse(8,1,-5,"casa");addHouse(-8,1,-5,"casa");
  addHouse(12,1,0,"huerto");addHouse(-12,1,0,"huerto");
  for(let i=0;i<6;i++)createPerson(names[i],(Math.random()-.5)*10,(Math.random()-.5)*9);
+ createPerson("Gusto con Flow",2.2,1.7,"ruler");createPerson("Miguelito",-18,-10,"bread");for(let i=0;i<4;i++)createPerson(["Marraqueta Tomás","Doña Migas","Pancho Crujiente","Migael"][i],-20+i*1.1,-12+(i%2)*1.4,"bread");
  raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();clock=new THREE.Clock();setupControls();window.addEventListener("resize",resize);animate();
  setTimeout(()=>{$("loading").style.opacity=0;setTimeout(()=>$("loading").remove(),550)},500);
 }
@@ -137,13 +138,20 @@ function createPerson(name,x,z,type="egg"){
   for(let s of [-1,1]){sphere(g,s*.19,1.28,.445,.075,.1,.055,mat(0xfff4dc));sphere(g,s*.19,1.27,.495,.035,.06,.025,mat(0x201b22))}
   const smile=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,6,16,Math.PI),mat(0x281c26));smile.position.set(0,1.04,.49);smile.rotation.z=Math.PI;g.add(smile);
   for(let s of [-1,1]){const arm=box(g,.16,.62,.16,s*.65,.95,0,mat(0x874174));arm.rotation.z=s*.2;box(g,.22,.18,.23,s*.24,.16,0,mat(0x43364b))}
+ }else if(type==="ruler"){
+  // Gusto con Flow: berenjena robusta con corona, gafas oscuras y cadena dorada.
+  sphere(g,0,1.02,0,.82,.88,.7,mat(0x843b76));sphere(g,0,1.02,.03,.76,.82,.66,mat(0x9d4b87));
+  for(let s of [-1,1])sphere(g,s*.29,1.38,.62,.22,.12,.07,mat(0x171923,.2));box(g,.58,.07,.08,0,1.38,.67,mat(0x171923,.2));
+  cylinder(g,.52,.62,.25,0,1.95,0,mat(0xe8b94f,.3));for(let i=0;i<4;i++){const a=i*Math.PI/2;const sp=new THREE.Mesh(new THREE.ConeGeometry(.12,.28,5),mat(0xf6d779));sp.position.set(Math.cos(a)*.43,2.18,Math.sin(a)*.43);g.add(sp)}
+  const chain=new THREE.Mesh(new THREE.TorusGeometry(.48,.055,8,32),mat(0xf0c96c,.25));chain.position.set(0,.75,.25);chain.rotation.x=.25;g.add(chain);
+  for(let s of [-1,1]){box(g,.2,.62,.2,s*.84,.95,0,mat(0x873d76));sphere(g,s*.25,.18,.05,.22,.18,.23,mat(0x43364b))}
  }else{
   // A toasted marraqueta: two joined golden bread lobes
   sphere(g,-.22,.8,0,.48,.72,.46,mat(0xd59a4e));sphere(g,.22,.8,0,.48,.72,.46,mat(0xe4b66c));sphere(g,0,1.22,0,.37,.25,.4,mat(0xf0cb87));
   for(let s of [-1,1]){sphere(g,s*.14,1.08,.38,.055,.075,.04,mat(0x29211a))}
   for(let s of [-1,1])box(g,.15,.5,.15,s*.62,.65,0,mat(0xd39a50));
  }
- g.userData={id:state.nextId++,name,type,home:"Plaza Central",mood:["Alegre","Curioso","Dormilón","Ambicioso"][Math.floor(Math.random()*4)],job:["Agricultor","Artesano","Explorador","Músico"][Math.floor(Math.random()*4)],speed:.5+Math.random()*.45,angle:Math.random()*Math.PI*2,target:null,phase:Math.random()*6};
+ g.userData={id:state.nextId++,name,type,home:type==="ruler"?"Palacio de la Plaza":(type==="bread"?"Reino de las Marraquetas":"Plaza Central"),mood:["Alegre","Curioso","Dormilón","Ambicioso"][Math.floor(Math.random()*4)],job:type==="ruler"?"Presidente":(type==="bread"?"Panadero":["Agricultor","Artesano","Explorador","Músico"][Math.floor(Math.random()*4)]),speed:.5+Math.random()*.45,angle:Math.random()*Math.PI*2,target:null,phase:Math.random()*6,reactionUntil:0,reaction:null};
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.78,.035,6,24),mat(type==="egg"?0xb9df7b:0xf0c47a));ring.rotation.x=Math.PI/2;ring.position.y=.04;ring.visible=false;g.add(ring);g.userData.ring=ring;
  state.people.push(g);return g;
 }
@@ -160,6 +168,8 @@ function setupControls(){
 }
 function pick(e){const rect=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-rect.left)/rect.width*2-1;mouse.y=-(e.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(peopleGroup.children,true);if(hits.length){let o=hits[0].object;while(o.parent&&o.parent!==peopleGroup)o=o.parent;if(o.parent===peopleGroup)selectPerson(o)}}
 function selectPerson(p){if(state.selected)state.selected.userData.ring.visible=false;state.selected=p;p.userData.ring.visible=true;const d=p.userData;$("selected").innerHTML='<div class="citizen"><div class="avatar">'+(d.type==="egg"?"🍆":"🥖")+'</div><div><b>'+d.name+'</b><small>'+d.mood+' · '+d.job+'</small></div></div><div class="row"><span>Hogar</span><b>'+d.home+'</b></div><div class="row"><span>Lealtad</span><b>'+Math.floor(65+Math.random()*30)+'%</b></div>'}
+function react(p,emoji,mood,seconds=7){const d=p.userData;d.mood=mood;d.reaction=emoji;d.reactionUntil=state.time+seconds;if(!d.bubble){const cv=document.createElement("canvas");cv.width=128;cv.height=96;const ctx=cv.getContext("2d");const tex=new THREE.CanvasTexture(cv);d.bubble=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));d.bubble.scale.set(1.05,.78,1);d.bubble.position.set(0,2.65,0);d.bubbleContext=ctx;p.add(d.bubble)}const ctx=d.bubbleContext;ctx.clearRect(0,0,128,96);ctx.fillStyle="rgba(255,250,235,.96)";ctx.beginPath();ctx.roundRect(5,5,118,78,22);ctx.fill();ctx.font="54px sans-serif";ctx.textAlign="center";ctx.fillText(emoji,64,65);d.bubble.material.map.needsUpdate=true;d.bubble.visible=true;}
+function reactAll(type,emoji,mood){state.people.filter(p=>p.userData.type===type).forEach(p=>react(p,emoji,mood,12));}
 function log(msg){const p=document.createElement("p");p.innerHTML=msg;$("feed").prepend(p);while($("feed").children.length>7)$("feed").lastChild.remove()}
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2100)}
 function housingCapacity(){return Math.max(0,state.buildings.filter(b=>b.type==="casa").length*4)}
@@ -170,7 +180,7 @@ function action(a){
  if(a==="house"){if(!spend(35,5))return;let x=(Math.random()-.5)*23,z=(Math.random()-.5)*21;addHouse(x,z,1,"casa");state.pros=Math.min(100,state.pros+3);log("🏡 Se construyó una casa. La capacidad del reino aumenta en 4 habitantes.");toast("Casa construida: +4 viviendas.");}
  if(a==="farm"){if(!spend(25,0))return;let x=(Math.random()-.5)*23,z=(Math.random()-.5)*21;addHouse(x,z,1,"huerto");state.food+=12;state.pros=Math.min(100,state.pros+4);log("🌱 Un huerto nuevo promete cosechas. Cada día producirá comida para el pueblo.");toast("Huerto construido: producción diaria activada.");}
  if(a==="bless"){state.happy=Math.min(100,state.happy+12);state.food+=8;log("✨ Una luz cálida recorre la plaza. El pueblo se siente protegido.");toast("Bendición divina: felicidad +12");}
- if(a==="festival"){if(!spend(20,12))return;state.happy=Math.min(100,state.happy+16);state.people.forEach(p=>p.userData.mood="Festivo");log("🎉 Música, baile y berenjenas bailando hasta tarde.");toast("¡Festival en la plaza!");}
+ if(a==="festival"){if(!spend(20,12))return;state.happy=Math.min(100,state.happy+16);reactAll("egg","🎉","Festivo");log("🎉 Música, baile y berenjenas bailando hasta tarde.");toast("¡Festival en la plaza!");}
  if(a==="edict")openModal("📜 Nuevo decreto","Elige una ley para tu reino.",[["🌿 Día libre","free"],["🪙 Impuesto suave","tax"],["🎓 Escuela de talentos","school"]]);
  if(a==="war")openModal("🥖 ¿Guerra con las marraquetas?","El Reino de las Marraquetas está al otro lado del río. Puedes iniciar una rivalidad por territorios y recursos. Los conflictos se resolverán como estrategia de juego, sin escenas gráficas.",[["⚔️ Declarar guerra","war"],["Mejor no","cancel"]]);
  if(a==="peace")openModal("🕊️ Propuesta de paz","Ofrece un acuerdo al rey Miguelito.",[["🤝 Firmar tregua","peace"],["Volver","cancel"]]);
@@ -178,20 +188,20 @@ function action(a){
 }
 function openModal(title,desc,opts){$("modalTitle").textContent=title;$("modalText").textContent=desc;const box=$("modalActions");box.innerHTML="";opts.forEach(([label,act])=>{let b=document.createElement("button");b.className="action";b.textContent=label;b.onclick=()=>{resolveModal(act);$("modal").classList.remove("open")};box.appendChild(b)});$("modal").classList.add("open")}
 function resolveModal(a){
- if(a==="war"){if(state.war){toast("La guerra ya está en marcha.");return}state.war=true;state.happy=Math.max(15,state.happy-8);log("🥖 <em>Miguelito</em> ha recibido la declaración. ¡Comienza la rivalidad!");toast("La guerra ha comenzado.");}
- if(a==="peace"){state.war=false;state.happy=Math.min(100,state.happy+8);state.pros=Math.min(100,state.pros+4);log("🕊️ Miguelito acepta una tregua. El comercio vuelve a abrirse.");toast("Tregua firmada con Miguelito.");}
+ if(a==="war"){if(state.war){toast("La guerra ya está en marcha.");return}state.war=true;state.happy=Math.max(15,state.happy-8);state.pros=Math.max(0,state.pros-6);reactAll("egg","😟","Preocupado");reactAll("bread","😠","En guardia");const king=state.people.find(p=>p.userData.name==="Miguelito");if(king)react(king,"👑","Desafiante",18);state.people.filter(p=>p.userData.type==="bread").forEach(p=>{p.userData.target=new THREE.Vector3(-13+Math.random()*2,0,-8+Math.random()*3)});log("🥖 <em>Miguelito</em> responde cerrando el comercio y reuniendo a su pueblo en la frontera. Tus habitantes están preocupados.");toast("¡Guerra declarada! Comercio cerrado.");}
+ if(a==="peace"){if(!state.war){toast("No hay una guerra activa.");return}state.war=false;state.happy=Math.min(100,state.happy+8);state.pros=Math.min(100,state.pros+4);reactAll("egg","🙂","Aliviado");reactAll("bread","🤝","En paz");log("🕊️ Miguelito acepta una tregua. Las marraquetas vuelven a comerciar y ambos pueblos se tranquilizan.");toast("Tregua firmada. Comercio reabierto.");}
  if(a==="free"){state.happy=Math.min(100,state.happy+9);state.pros=Math.max(0,state.pros-2);log("📜 Decreto: un día libre semanal para todos.");toast("Decreto aprobado.");}
  if(a==="tax"){state.gold+=25;state.happy=Math.max(0,state.happy-5);log("📜 Impuesto suave: el tesoro recibe 25 monedas.");toast("Recaudación +25 monedas.");}
  if(a==="school"){state.pros=Math.min(100,state.pros+10);state.gold=Math.max(0,state.gold-15);log("📜 Se abre una escuela de talentos en el reino.");toast("La educación impulsa el reino.");}
  updateUI();
 }
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);state.time+=dt;
- state.people.forEach((p,i)=>{const d=p.userData;d.phase+=dt*d.speed;if(!d.target||Math.random()<.003){d.target=new THREE.Vector3((Math.random()-.5)*17,0,(Math.random()-.5)*17)}let dx=d.target.x-p.position.x,dz=d.target.z-p.position.z,len=Math.hypot(dx,dz);if(len<.5)d.target=null;else{p.position.x+=dx/len*dt*d.speed*.8;p.position.z+=dz/len*dt*d.speed*.8;p.rotation.y=Math.atan2(dx,dz)}p.position.y=Math.abs(Math.sin(d.phase*3))*.045;p.rotation.z=Math.sin(d.phase*1.7)*.035});
+ state.people.forEach((p,i)=>{const d=p.userData;d.phase+=dt*d.speed;if(d.bubble&&state.time>d.reactionUntil)d.bubble.visible=false;if(!d.target||Math.random()<.003){d.target=d.type==="bread"?new THREE.Vector3(-19+Math.random()*4,0,-12+Math.random()*5):new THREE.Vector3((Math.random()-.5)*17,0,(Math.random()-.5)*17)}let dx=d.target.x-p.position.x,dz=d.target.z-p.position.z,len=Math.hypot(dx,dz);if(len<.5)d.target=null;else{p.position.x+=dx/len*dt*d.speed*.8;p.position.z+=dz/len*dt*d.speed*.8;p.rotation.y=Math.atan2(dx,dz)}p.position.y=Math.abs(Math.sin(d.phase*3))*.045;p.rotation.z=Math.sin(d.phase*1.7)*.035});
  renderer.render(scene,camera)}
 function resize(){if(!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))}
-function tick(){state.day++;const residents=state.people.filter(p=>p.userData.type==="egg").length;const farms=state.buildings.filter(b=>b.type==="huerto").length;const homes=housingCapacity();const production=farms*9;const consumption=residents*2;const taxes=residents*2;const upkeep=farms*2;state.food=Math.max(0,state.food+production-consumption);state.gold=Math.max(0,state.gold+taxes-upkeep);if(state.food===0&&consumption>production){state.happy=Math.max(0,state.happy-8);state.pros=Math.max(0,state.pros-3);log("🥀 <em>Escasez:</em> los huertos no producen suficiente comida. La felicidad y la prosperidad caen.");}else if(state.food>0){state.happy=Math.min(100,state.happy+1)}if(residents>homes){state.happy=Math.max(0,state.happy-5);log("🏚️ Faltan viviendas. Algunas berenjenas buscan un hogar.");}if(farms===0&&residents>0){state.pros=Math.max(0,state.pros-1)}else if(farms>0&&homes>=residents){state.pros=Math.min(100,state.pros+1)}if(state.war){state.gold=Math.max(0,state.gold-5);state.pros=Math.max(0,state.pros-2);log("🥖 El conflicto con Miguelito reduce el comercio: -5 monedas y -2 prosperidad.");}updateUI();log("🌅 Día "+state.day+": +"+production+" comida producida, -"+consumption+" consumida; impuestos +"+taxes+" monedas, mantenimiento -"+upkeep+".");}
+function tick(){state.day++;const residents=state.people.filter(p=>p.userData.type==="egg").length;const farms=state.buildings.filter(b=>b.type==="huerto").length;const homes=housingCapacity();const production=farms*9;const consumption=residents*2;const taxes=residents*2;const upkeep=farms*2;state.food=Math.max(0,state.food+production-consumption);state.gold=Math.max(0,state.gold+taxes-upkeep);if(state.food===0&&consumption>production){state.happy=Math.max(0,state.happy-8);state.pros=Math.max(0,state.pros-3);state.people.filter(p=>p.userData.type==="egg").forEach(p=>{if(Math.random()<.55)react(p,"🥺","Hambriento",8)});log("🥀 <em>Escasez:</em> el pueblo protesta y pide más comida. La felicidad y la prosperidad caen.");}else if(state.food>0){state.happy=Math.min(100,state.happy+1)}if(residents>homes){state.happy=Math.max(0,state.happy-5);log("🏚️ Faltan viviendas. Algunas berenjenas buscan un hogar.");}if(farms===0&&residents>0){state.pros=Math.max(0,state.pros-1)}else if(farms>0&&homes>=residents){state.pros=Math.min(100,state.pros+1)}if(state.war){state.gold=Math.max(0,state.gold-5);state.pros=Math.max(0,state.pros-2);state.people.filter(p=>p.userData.type==="egg").forEach(p=>{if(Math.random()<.35)react(p,"😟","Preocupado",5)});state.people.filter(p=>p.userData.type==="bread").forEach(p=>{if(Math.random()<.35)react(p,"😠","En guardia",5)});log("🥖 La guerra continúa: comercio bloqueado, -5 monedas y -2 prosperidad.");}updateUI();log("🌅 Día "+state.day+": +"+production+" comida producida, -"+consumption+" consumida; impuestos +"+taxes+" monedas, mantenimiento -"+upkeep+".");}
 document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>action(b.dataset.action)));
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");let t=b.dataset.tab;state.tab=t;const hint={god:"Tus poderes divinos dan forma al destino.",people:"Toca a un habitante para conocerlo. Crea nuevas vidas.",land:"Construye casas y huertos para expandir tu reino.",diplomacy:"Miguelito gobierna a las marraquetas al otro lado del río."};$("hint").textContent=hint[t];if(t==="people")toast("Población: "+state.people.length+" habitantes");if(t==="land")toast("Territorio: "+state.buildings.length+" construcciones");if(t==="diplomacy")toast("Diplomacia: consulta los acuerdos con Miguelito desde aquí.")}));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");let t=b.dataset.tab;state.tab=t;const hint={god:"Tus poderes divinos dan forma al destino.",people:"Toca a un habitante para conocerlo. Crea nuevas vidas.",land:"Construye casas y huertos para expandir tu reino.",diplomacy:"Miguelito gobierna a las marraquetas al otro lado del río."};$("hint").textContent=hint[t];if(t==="people")toast("Población: "+state.people.length+" habitantes");if(t==="land")toast("Territorio: "+state.buildings.length+" construcciones");if(t==="diplomacy")toast(state.war?"Guerra activa: comercio cerrado y pueblos en tensión.":"Paz vigente: comercio abierto con Miguelito.")}));
 $("close").onclick=()=>$("modal").classList.remove("open");
 try{init();updateUI();setInterval(tick,30000);log("👑 Gusto con Flow inaugura su nuevo reino.");}catch(e){$("loading").innerHTML="<div><b>No se pudo iniciar el mundo 3D</b><small>Comprueba tu conexión e inténtalo de nuevo. "+e.message+"</small></div>";console.error(e)}
 })();
