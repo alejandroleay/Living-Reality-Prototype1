@@ -73,7 +73,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok((await page.locator(".panel").getAttribute("class")).includes("minimized"), "Action panel should minimize");
     await page.locator("#panelToggle").click();
     await page.locator("#speechBtn").click();
-    console.log("SPEECH_DEBUG", await page.evaluate(() => ({ modal: document.querySelector("#modal")?.className, input: !!document.querySelector("#messageInput"), hook: typeof window.__reinoTestSpeech, onclick: document.querySelector("#speechBtn")?.getAttribute("onclick") })));
+    console.log("SPEECH_DEBUG", await page.evaluate(() => { const b=document.querySelector("#speechBtn"),r=b.getBoundingClientRect(),top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return {modal:document.querySelector("#modal")?.className,input:!!document.querySelector("#messageInput"),hook:typeof window.__reinoTestSpeech,onclick:b?.getAttribute("onclick"),buttonRect:{x:r.x,y:r.y,w:r.width,h:r.height},topElement:top?.outerHTML?.slice(0,180),panelClass:document.querySelector(".panel")?.className,buttonDisplay:getComputedStyle(b).display}; }));
     await page.locator("#messageInput").fill("Prometo más viviendas y comida para todos.");
     await page.locator("#modalActions").getByRole("button", { name: /Pronunciar discurso/ }).click();
     assert.match(await page.locator("#feed").innerText(), /Discurso presidencial/, "A presidential speech should be recorded");
