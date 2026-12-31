@@ -2,7 +2,7 @@ const { chromium } = require("playwright");
 const { PNG } = require("pngjs");
 const assert = require("node:assert/strict");
 
-const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=tercera-persona-mapa-animado-v11";
+const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=tercera-persona-mapa-animado-v12";
 
 (async () => {
   let browser;
@@ -19,7 +19,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     await page.waitForFunction(() => {
       const marker = document.querySelector('meta[name="reino-build"]');
-      return marker?.content === "tercera-persona-mapa-animado-v11";
+      return marker?.content === "tercera-persona-mapa-animado-v12";
     }, null, { timeout: 45000 });
 
     await page.waitForFunction(() => {
@@ -128,7 +128,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok(mobileCanvas.width > 0 && mobileCanvas.height > 0, "Published mobile canvas has no drawing size");
 
     assert.deepEqual(errors, [], "Browser reported uncaught JavaScript errors");
-    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build tercera-persona-mapa-animado-v11");
+    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build tercera-persona-mapa-animado-v12");
     console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
     console.log("PASS: Royal plaza build is the version served to players");
     console.log("PASS: Creating life updates population and spends the expected resources");
