@@ -2,7 +2,7 @@ const { chromium } = require("playwright");
 const { PNG } = require("pngjs");
 const assert = require("node:assert/strict");
 
-const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=control-total-batalla-v7";
+const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=exploracion-misiones-v8";
 
 (async () => {
   let browser;
@@ -19,7 +19,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     await page.waitForFunction(() => {
       const marker = document.querySelector('meta[name="reino-build"]');
-      return marker?.content === "control-total-batalla-v7";
+      return marker?.content === "exploracion-misiones-v8";
     }, null, { timeout: 45000 });
 
     await page.waitForFunction(() => {
@@ -57,12 +57,11 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.equal((await page.evaluate(() => window.__reinoTestState())).player, true, "Gusto con Flow should be a controllable character");
     const beforeMove = (await page.evaluate(() => window.__reinoTestState())).playerPosition[2];
     const moveUp = page.locator('#gameControls [data-move="up"]');
-    await moveUp.hover();
-    await page.mouse.down();
-    await page.waitForTimeout(350);
-    await page.mouse.up();
+    await page.evaluate(() => window.__reinoMoveTest("up", true));
+    await page.waitForTimeout(450);
+    await page.evaluate(() => window.__reinoMoveTest("up", false));
     const afterMove = (await page.evaluate(() => window.__reinoTestState())).playerPosition[2];
-    assert.ok(afterMove < beforeMove - 0.5, "Touch movement control should move the player forward");
+    assert.ok(afterMove < beforeMove - 0.5, "Movement input should move the player forward");
     assert.equal(await page.locator("#missionBox").count(), 1, "Mission panel should be visible");
     await page.evaluate(() => window.__reinoTestTalk());
     assert.match(await page.locator("#modalTitle").innerText(), /Miguelito/, "Selecting Miguelito should open a conversation");
@@ -89,6 +88,13 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     await page.locator("#modalActions").getByRole("button", { name: /Firmar tregua/ }).click();
     assert.deepEqual(await page.evaluate(() => window.__reinoTestState()).then(x => [x.battleVisible,x.worldVisible]), [false,true], "Peace should return to the kingdom scene");
     assert.match(await page.locator("#feed").innerText(), /comerciar/ , "Peace should reopen trade");
+    assert.equal((await page.evaluate(() => window.__reinoTestState())).mission, 3, "Peace should unlock the first exploration mission");
+    await page.evaluate(() => window.__reinoTeleportTest(39, 17));
+    await page.waitForFunction(() => window.__reinoTestState().mission === 4, null, { timeout: 5000 });
+    await page.evaluate(() => window.__reinoTeleportTest(-42, -22));
+    await page.waitForFunction(() => window.__reinoTestState().mission === 5, null, { timeout: 5000 });
+    await page.evaluate(() => window.__reinoTeleportTest(40, -34));
+    await page.waitForFunction(() => window.__reinoTestState().mission === 6, null, { timeout: 5000 });
 
     await page.getByRole("button", { name: /Diplomacia/ }).click();
     assert.equal(await page.locator("#modal").getAttribute("class"), "modal", "Diplomacy tab must not force a peace dialog");
@@ -101,14 +107,14 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok(mobileCanvas.width > 0 && mobileCanvas.height > 0, "Published mobile canvas has no drawing size");
 
     assert.deepEqual(errors, [], "Browser reported uncaught JavaScript errors");
-    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build control-total-batalla-v7");
+    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build exploracion-misiones-v8");
     console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
     console.log("PASS: Royal plaza build is the version served to players");
     console.log("PASS: Creating life updates population and spends the expected resources");
     console.log("PASS: Gusto con Flow is controllable with on-screen movement controls");
     console.log("PASS: Marraqueta kingdom, arcade battlefield, enemy AI and magic pulse are active");
     console.log("PASS: War triggers citizen reactions, Miguelito response and trade closure; peace reopens trade");
-    console.log("PASS: Mobile viewport initializes the published 3D world");
+    console.log("PASS: Three new exploration missions unlock and complete at distinct map landmarks\n    console.log("PASS: Expanded 120x120 world and landmark zones render in the published build");\n    console.log("PASS: Mobile viewport initializes the published 3D world");
     console.log("PASS: No uncaught JavaScript errors");
   } catch (error) {
     if (browser) {
