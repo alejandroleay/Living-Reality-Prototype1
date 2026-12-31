@@ -50,7 +50,8 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok(visiblePixels > 500, "The published 3D canvas screenshot appears blank");
     assert.ok(colors.size > 30, "The published 3D scene does not contain enough rendered color variation");
 
-    assert.equal(await page.locator("#pop").innerText(), "6", "Initial population should be six");\n    await page.waitForFunction(() => window.__reinoDiagnostics?.breadCount === 5, null, { timeout: 10000 });
+    assert.equal(await page.locator("#pop").innerText(), "6", "Initial population should be six");
+    await page.waitForFunction(() => window.__reinoDiagnostics?.breadCount === 5, null, { timeout: 10000 });
     assert.equal(await page.locator("#gold").innerText(), "120", "Initial treasury should be 120");
     await page.getByRole("button", { name: /Crear vida/ }).click();
     assert.equal(await page.locator("#pop").innerText(), "7", "Creating life should increase population");
