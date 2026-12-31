@@ -2,7 +2,7 @@ const { chromium } = require("playwright");
 const { PNG } = require("pngjs");
 const assert = require("node:assert/strict");
 
-const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=reacciones-gusto-v4";
+const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=marraquetas-fluidez-v5";
 
 (async () => {
   let browser;
@@ -19,7 +19,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     await page.waitForFunction(() => {
       const marker = document.querySelector('meta[name="reino-build"]');
-      return marker?.content === "reacciones-gusto-v4";
+      return marker?.content === "marraquetas-fluidez-v5";
     }, null, { timeout: 45000 });
 
     await page.waitForFunction(() => {
@@ -50,7 +50,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok(visiblePixels > 500, "The published 3D canvas screenshot appears blank");
     assert.ok(colors.size > 30, "The published 3D scene does not contain enough rendered color variation");
 
-    assert.equal(await page.locator("#pop").innerText(), "6", "Initial population should be six");
+    assert.equal(await page.locator("#pop").innerText(), "6", "Initial population should be six");\n    await page.waitForFunction(() => window.__reinoDiagnostics?.breadCount === 5, null, { timeout: 10000 });
     assert.equal(await page.locator("#gold").innerText(), "120", "Initial treasury should be 120");
     await page.getByRole("button", { name: /Crear vida/ }).click();
     assert.equal(await page.locator("#pop").innerText(), "7", "Creating life should increase population");
@@ -58,14 +58,14 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.equal(await page.locator("#food").innerText(), "72", "Creating life should spend 8 food");
 
     await page.locator('[data-action="war"]').click();
-    await page.getByRole("button", { name: /Declarar guerra/ }).click();
+    await page.locator("#modalActions").getByRole("button", { name: /Declarar guerra/ }).click();
     assert.match(await page.locator("#feed").innerText(), /cerrando el comercio/ , "War declaration should trigger Miguelito's response");
     assert.match(await page.locator("#feed").innerText(), /preocupados/ , "War declaration should trigger citizen reactions");
     await page.getByRole("button", { name: /Diplomacia/ }).click();
     assert.match(await page.locator("#toast").innerText(), /Guerra activa/ , "Diplomacy tab should report active war");
     await page.locator("#modal").evaluate(el => el.classList.remove("open"));
     await page.locator('[data-action="peace"]').click();
-    await page.getByRole("button", { name: /Firmar tregua/ }).click();
+    await page.locator("#modalActions").getByRole("button", { name: /Firmar tregua/ }).click();
     assert.match(await page.locator("#feed").innerText(), /comerciar/ , "Peace should reopen trade");
 
     await page.getByRole("button", { name: /Diplomacia/ }).click();
@@ -79,7 +79,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok(mobileCanvas.width > 0 && mobileCanvas.height > 0, "Published mobile canvas has no drawing size");
 
     assert.deepEqual(errors, [], "Browser reported uncaught JavaScript errors");
-    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build reacciones-gusto-v4");
+    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build marraquetas-fluidez-v5");
     console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
     console.log("PASS: Royal plaza build is the version served to players");
     console.log("PASS: Creating life updates population and spends the expected resources");
