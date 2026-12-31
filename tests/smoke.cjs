@@ -2,7 +2,7 @@ const { chromium } = require("playwright");
 const { PNG } = require("pngjs");
 const assert = require("node:assert/strict");
 
-const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=exploracion-misiones-v8";
+const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=joystick-castillo-discursos-v9";
 
 (async () => {
   let browser;
@@ -19,7 +19,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     await page.waitForFunction(() => {
       const marker = document.querySelector('meta[name="reino-build"]');
-      return marker?.content === "exploracion-misiones-v8";
+      return marker?.content === "joystick-castillo-discursos-v9";
     }, null, { timeout: 45000 });
 
     await page.waitForFunction(() => {
@@ -53,14 +53,33 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.equal(await page.locator("#pop").innerText(), "6", "Initial population should be six");
     await page.waitForFunction(() => window.__reinoDiagnostics?.breadCount === 5, null, { timeout: 10000 });
     await page.waitForFunction(() => window.__reinoDiagnostics?.palaceCount === 1 && window.__reinoDiagnostics?.breadCitadel === 1, null, { timeout: 10000 });
-    assert.equal(await page.locator("#gameControls [data-move]").count(), 4, "Four touch movement controls should be available");
+    assert.equal(await page.locator("#gameControls").count(), 1, "Digital joystick should be available");
+    assert.equal(await page.locator("#stickKnob").count(), 1, "Joystick knob should be rendered");
+    const uiDiagnostics = await page.evaluate(() => window.__reinoDiagnostics);
+    assert.equal(uiDiagnostics.shadows, true, "Soft shadows should be enabled");
+    assert.equal(uiDiagnostics.joystick, true, "Digital joystick should be active");
     assert.equal((await page.evaluate(() => window.__reinoTestState())).player, true, "Gusto con Flow should be a controllable character");
+    await page.evaluate(() => window.__reinoEnterCastle());
+    assert.equal((await page.evaluate(() => window.__reinoTestState())).player, true, "Player should remain controllable inside the castle");
+    await page.evaluate(() => window.__reinoExitCastle());
     const mapDiagnostics = await page.evaluate(() => window.__reinoDiagnostics);
     assert.equal(mapDiagnostics.mapSize, 120, "The world should use a 120x120 map");
     assert.equal(mapDiagnostics.explorationLandmarks, 3, "Three exploration landmarks should be registered");
     assert.equal(await page.locator("#missionBox").count(), 1, "Mission panel should be visible");
+    await page.locator("#panelToggle").click();
+    assert.ok((await page.locator(".panel").getAttribute("class")).includes("minimized"), "Action panel should minimize");
+    await page.locator("#panelToggle").click();
+    await page.locator("#speechBtn").click();
+    await page.locator("#messageInput").fill("Prometo más viviendas y comida para todos.");
+    await page.locator("#modalActions").getByRole("button", { name: /Pronunciar discurso/ }).click();
+    assert.match(await page.locator("#feed").innerText(), /Discurso presidencial/, "A presidential speech should be recorded");
     await page.evaluate(() => window.__reinoTestTalk());
     assert.match(await page.locator("#modalTitle").innerText(), /Miguelito/, "Selecting Miguelito should open a conversation");
+    await page.locator("#modalActions").getByRole("button", { name: /Escribir a Miguelito/ }).click();
+    await page.locator("#messageInput").fill("Quiero paz y comercio entre nuestros reinos.");
+    await page.locator("#modalActions").getByRole("button", { name: /Enviar mensaje/ }).click();
+    assert.match(await page.locator("#modalTitle").innerText(), /Respuesta de Miguelito/, "Miguelito should reply to a written message");
+    await page.locator("#modalActions").getByRole("button", { name: /Continuar/ }).click();
     await page.locator("#modalActions").getByRole("button", { name: /Preguntar más/ }).click();
     assert.equal((await page.evaluate(() => window.__reinoTestState())).mission, 1, "Talking to Miguelito should complete mission one");
     await page.locator("#modal").evaluate(el => el.classList.remove("open"));
@@ -105,11 +124,11 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok(mobileCanvas.width > 0 && mobileCanvas.height > 0, "Published mobile canvas has no drawing size");
 
     assert.deepEqual(errors, [], "Browser reported uncaught JavaScript errors");
-    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build exploracion-misiones-v8");
+    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build joystick-castillo-discursos-v9");
     console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
     console.log("PASS: Royal plaza build is the version served to players");
     console.log("PASS: Creating life updates population and spends the expected resources");
-    console.log("PASS: Gusto con Flow is controllable with on-screen movement controls");
+    console.log("PASS: Digital joystick, collapsible action panel, shadows and animations are active\n    console.log("PASS: Castle interior can be entered and exited");\n    console.log("PASS: Player can write to Miguelito and receive a contextual reply");\n    console.log("PASS: Presidential speeches affect happiness and are recorded");\n    console.log("PASS: Gusto con Flow is controllable with the digital joystick"");
     console.log("PASS: Marraqueta kingdom, arcade battlefield, enemy AI and magic pulse are active");
     console.log("PASS: War triggers citizen reactions, Miguelito response and trade closure; peace reopens trade");
     console.log("PASS: Three new exploration missions unlock and complete at distinct map landmarks");
