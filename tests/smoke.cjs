@@ -56,11 +56,13 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.equal(await page.locator("#gameControls [data-move]").count(), 4, "Four touch movement controls should be available");
     assert.equal((await page.evaluate(() => window.__reinoTestState())).player, true, "Gusto con Flow should be a controllable character");
     const beforeMove = (await page.evaluate(() => window.__reinoTestState())).playerPosition[2];
-    await page.keyboard.down("w");
+    const moveUp = page.locator('#gameControls [data-move="up"]');
+    await moveUp.hover();
+    await page.mouse.down();
     await page.waitForTimeout(350);
-    await page.keyboard.up("w");
+    await page.mouse.up();
     const afterMove = (await page.evaluate(() => window.__reinoTestState())).playerPosition[2];
-    assert.ok(afterMove < beforeMove - 0.5, "W key should move the player forward");
+    assert.ok(afterMove < beforeMove - 0.5, "Touch movement control should move the player forward");
     assert.equal(await page.locator("#missionBox").count(), 1, "Mission panel should be visible");
     await page.evaluate(() => window.__reinoTestTalk());
     assert.match(await page.locator("#modalTitle").innerText(), /Miguelito/, "Selecting Miguelito should open a conversation");
@@ -103,7 +105,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
     console.log("PASS: Royal plaza build is the version served to players");
     console.log("PASS: Creating life updates population and spends the expected resources");
-    console.log("PASS: Gusto con Flow is controllable with keyboard and touch controls");
+    console.log("PASS: Gusto con Flow is controllable with on-screen movement controls");
     console.log("PASS: Marraqueta kingdom, arcade battlefield, enemy AI and magic pulse are active");
     console.log("PASS: War triggers citizen reactions, Miguelito response and trade closure; peace reopens trade");
     console.log("PASS: Mobile viewport initializes the published 3D world");
