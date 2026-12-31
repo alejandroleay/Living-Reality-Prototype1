@@ -128,7 +128,11 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
     console.log("PASS: Royal plaza build is the version served to players");
     console.log("PASS: Creating life updates population and spends the expected resources");
-    console.log("PASS: Digital joystick, collapsible action panel, shadows and animations are active\n    console.log("PASS: Castle interior can be entered and exited");\n    console.log("PASS: Player can write to Miguelito and receive a contextual reply");\n    console.log("PASS: Presidential speeches affect happiness and are recorded");\n    console.log("PASS: Gusto con Flow is controllable with the digital joystick"");
+    console.log("PASS: Digital joystick, collapsible action panel, shadows and animations are active");
+    console.log("PASS: Castle interior can be entered and exited");
+    console.log("PASS: Player can write to Miguelito and receive a contextual reply");
+    console.log("PASS: Presidential speeches affect happiness and are recorded");
+    console.log("PASS: Gusto con Flow is controllable with the digital joystick");
     console.log("PASS: Marraqueta kingdom, arcade battlefield, enemy AI and magic pulse are active");
     console.log("PASS: War triggers citizen reactions, Miguelito response and trade closure; peace reopens trade");
     console.log("PASS: Three new exploration missions unlock and complete at distinct map landmarks");
