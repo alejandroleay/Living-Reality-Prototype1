@@ -2,7 +2,7 @@ const { chromium } = require("playwright");
 const { PNG } = require("pngjs");
 const assert = require("node:assert/strict");
 
-const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=joystick-castillo-discursos-v9";
+const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?build=tercera-persona-mapa-animado-v10";
 
 (async () => {
   let browser;
@@ -19,7 +19,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
 
     await page.waitForFunction(() => {
       const marker = document.querySelector('meta[name="reino-build"]');
-      return marker?.content === "joystick-castillo-discursos-v9";
+      return marker?.content === "tercera-persona-mapa-animado-v10";
     }, null, { timeout: 45000 });
 
     await page.waitForFunction(() => {
@@ -63,7 +63,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.equal((await page.evaluate(() => window.__reinoTestState())).player, true, "Player should remain controllable inside the castle");
     await page.evaluate(() => window.__reinoExitCastle());
     const mapDiagnostics = await page.evaluate(() => window.__reinoDiagnostics);
-    assert.equal(mapDiagnostics.mapSize, 120, "The world should use a 120x120 map");
+    assert.equal(mapDiagnostics.mapSize, 240, "The world should use a 240x240 map");
     assert.equal(mapDiagnostics.explorationLandmarks, 3, "Three exploration landmarks should be registered");
     assert.equal(await page.locator("#missionBox").count(), 1, "Mission panel should be visible");
     await page.locator("#panelToggle").click();
@@ -80,7 +80,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     await page.locator("#modalActions").getByRole("button", { name: /Enviar mensaje/ }).click();
     assert.match(await page.locator("#modalTitle").innerText(), /Respuesta de Miguelito/, "Miguelito should reply to a written message");
     await page.locator("#modalActions").getByRole("button", { name: /Continuar/ }).click();
-    await page.locator("#modalActions").getByRole("button", { name: /Preguntar más/ }).click();
+    await page.locator("#modalActions").getByRole("button", { name: /Hablar de los reinos/ }).click();
     assert.equal((await page.evaluate(() => window.__reinoTestState())).mission, 1, "Talking to Miguelito should complete mission one");
     await page.locator("#modal").evaluate(el => el.classList.remove("open"));
     assert.equal(await page.locator("#gold").innerText(), "145", "Talking to Miguelito should award the 25-coin mission reward");
@@ -106,11 +106,11 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.deepEqual(await page.evaluate(() => window.__reinoTestState()).then(x => [x.battleVisible,x.worldVisible]), [false,true], "Peace should return to the kingdom scene");
     assert.match(await page.locator("#feed").innerText(), /comerciar/ , "Peace should reopen trade");
     assert.equal((await page.evaluate(() => window.__reinoTestState())).mission, 3, "Peace should unlock the first exploration mission");
-    await page.evaluate(() => window.__reinoTeleportTest(39, 17));
+    await page.evaluate(() => window.__reinoTeleportTest(82, 42));
     await page.waitForFunction(() => window.__reinoTestState().mission === 4, null, { timeout: 5000 });
-    await page.evaluate(() => window.__reinoTeleportTest(-42, -22));
+    await page.evaluate(() => window.__reinoTeleportTest(-82, -48));
     await page.waitForFunction(() => window.__reinoTestState().mission === 5, null, { timeout: 5000 });
-    await page.evaluate(() => window.__reinoTeleportTest(40, -34));
+    await page.evaluate(() => window.__reinoTeleportTest(78, -72));
     await page.waitForFunction(() => window.__reinoTestState().mission === 6, null, { timeout: 5000 });
 
     await page.getByRole("button", { name: /Diplomacia/ }).click();
@@ -124,7 +124,7 @@ const baseUrl = "https://alejandroleay.github.io/Living-Reality-Prototype1/?buil
     assert.ok(mobileCanvas.width > 0 && mobileCanvas.height > 0, "Published mobile canvas has no drawing size");
 
     assert.deepEqual(errors, [], "Browser reported uncaught JavaScript errors");
-    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build joystick-castillo-discursos-v9");
+    console.log("PASS: Tested the LIVE GitHub Pages URL and confirmed build tercera-persona-mapa-animado-v10");
     console.log("PASS: WebGL initialized and the rendered canvas contains visible scene pixels");
     console.log("PASS: Royal plaza build is the version served to players");
     console.log("PASS: Creating life updates population and spends the expected resources");
